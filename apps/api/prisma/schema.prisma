@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model RegulatoryItem {
+  id                String           @id @default(cuid())
+  title             String
+  jurisdiction      String
+  domain            String
+  activityTags      String[]
+  riskTags          String[]
+  sourceUrl         String
+  sourceAuthority   String
+  lastCheckedAt     DateTime
+  summary           String
+  applicabilityRules Json
+  obligations       Obligation[]
+  recommendations   Recommendation[]
+  evidence          Evidence[]
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+}
+
+model Obligation {
+  id                String          @id @default(cuid())
+  title             String
+  description       String
+  frequency         String
+  triggers          String[]
+  responsibleRole   String
+  regulatoryItem    RegulatoryItem  @relation(fields: [regulatoryItemId], references: [id], onDelete: Cascade)
+  regulatoryItemId  String
+}
+
+model Recommendation {
+  id                String          @id @default(cuid())
+  description       String
+  controls          String[]
+  checklist         String[]
+  regulatoryItem    RegulatoryItem  @relation(fields: [regulatoryItemId], references: [id], onDelete: Cascade)
+  regulatoryItemId  String
+}
+
+model Evidence {
+  id                String          @id @default(cuid())
+  title             String
+  description       String
+  templateUrl       String?
+  regulatoryItem    RegulatoryItem  @relation(fields: [regulatoryItemId], references: [id], onDelete: Cascade)
+  regulatoryItemId  String
+}
+
+model AuditLog {
+  id             String    @id @default(cuid())
+  userContext    Json
+  resultsSummary Json
+  createdAt      DateTime  @default(now())
+}
